@@ -43,3 +43,30 @@ export async function store (req: Request, res: Response) {
         res.status(500).json({ message: "Errore durante la creazione della categoria"});
     }
 }
+
+/**
+ * DELETE /api/categories/:id
+ * Cancella una categoria
+ */
+export async function destroy(req: Request, res: Response) {
+    const { id } = req.params; // legge l'id dall'indirizzo
+  try {
+     
+     // controllo se la categoria è presente
+    const existingCategory = await prisma.category.findUnique({
+        where: { id: Number(id) },
+    });
+
+    if(!existingCategory) {
+        return res.status(404).json({ message: "La categoria non esiste"})
+    }
+     // cancello la categoria 
+    const category = await prisma.category.delete({
+      where: { id: Number(id) },
+    });
+    res.status(200).json({ message: "Categoria eliminata con successo.", category });
+  } catch (error) {
+    console.error("Errore durante l'eliminazione della categoria:", error);
+    res.status(500).json({ message: "Errore durante l'eliminazione della categoria." });
+  }
+}
