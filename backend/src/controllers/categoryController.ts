@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { prisma } from "../prisma";
+import { categorySchema } from "../validations/categoryValidation";
 
 /**
  * GET /api/categories
@@ -20,7 +21,14 @@ export async function getCategories (req: Request, res: Response) {
  * Crea una nuova categoria
  */
 export async function createCategory (req: Request, res: Response) {
-    const { name } = req.body;
+    const result = categorySchema.safeParse(req.body); // prende la validazione 
+
+    // se lo schema non è rispettato viene fuori l'errore di validazione
+    if(!result.success){
+        return res.status(400).json({ message: result.error.issues[0].message })
+    }
+
+    const { name } = result.data // dati controllati
 
     try {
         // controllo se la categoria è presente
