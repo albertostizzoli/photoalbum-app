@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { prisma } from "../prisma";
-import { registerSchema } from "../validations/authValidation";
+import { loginSchema, registerSchema } from "../validations/authValidation";
 import bcrypt from "bcrypt";
 
 /**
@@ -36,14 +36,63 @@ export async function registerUser(req: Request, res: Response) {
     const user = await prisma.user.create({
       data: { name, email, password: hash },
       select: {
-            id: true,
-            name: true,
-            email: true,
-          },
+        id: true,
+        name: true,
+        email: true,
+      },
     });
     res.status(201).json(user);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Errore durante la registrazione dell'utente."});
+    res
+      .status(500)
+      .json({ message: "Errore durante la registrazione dell'utente." });
+  }
+}
+
+/**
+ * POST /api/auth/login
+ * Effettua il login dell'utente
+ */
+export async function loginUser(req: Request, res: Response) {
+  const result = loginSchema.safeParse(req.body); // controlla i dati validati
+
+  // se lo schema non è rispettato viene fuori l'errore di validazione
+  if (!result.success) {
+    return res.status(400).json({ message: result.error.issues[0].message });
+  }
+
+  const { email, password } = result.data; // dati controllati
+
+  try {
+    // controllo se l'utente si è registrato
+    const user = await prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (!user) {
+      return res.status(401).json({ message: "Email o password non validi." });
+    }
+
+    // password confrontate
+    const isValid = await bcrypt.compare(password, user.password);
+
+    // se la password non corrisponde a quella già salvata
+    if (!isValid) {
+      return res.status(401).json({ message: "Email o password non validi." });
+    }
+
+    // creo l'oggetto delll'utente autenticato
+    const userLogged = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
+
+    res.status(200).json(userLogged);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Login non effettuato." });
   }
 }
