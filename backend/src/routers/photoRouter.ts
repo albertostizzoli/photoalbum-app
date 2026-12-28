@@ -2,9 +2,9 @@ import express from 'express'
 const router = express.Router();
 
 // Funzioni importate dal controller delle foto
-import { index } from "../controllers/photoController";
+import { getPhotos } from "../controllers/photoController";
 
 // Rotte
-router.get("/", index); // Elenco foto
+router.get("/", getPhotos); // Elenco foto
 
 export default router

@@ -5,7 +5,7 @@ import { prisma } from "../prisma";
  * GET /api/photos
  * Restituisce le foto pubbliche di tutti gli utenti.
  */
-export async function index (req: Request, res: Response) {
+export async function getPhotos (req: Request, res: Response) {
     try {
         const photos = await prisma.photo.findMany({
             // visible lo decide il fotografo, hiddenByAdmin il superadmin

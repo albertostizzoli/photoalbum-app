@@ -5,7 +5,7 @@ import { prisma } from "../prisma";
  * GET /api/categories
  * Restituisce tutte le categorie
  */
-export async function index (req: Request, res: Response) {
+export async function getCategories (req: Request, res: Response) {
     try {
         const categories = await prisma.category.findMany();
         res.status(200).json(categories);
@@ -19,7 +19,7 @@ export async function index (req: Request, res: Response) {
  * POST /api/categories
  * Crea una nuova categoria
  */
-export async function store (req: Request, res: Response) {
+export async function createCategory (req: Request, res: Response) {
     const { name } = req.body;
 
     try {
@@ -48,7 +48,7 @@ export async function store (req: Request, res: Response) {
  * DELETE /api/categories/:id
  * Cancella una categoria
  */
-export async function destroy(req: Request, res: Response) {
+export async function deleteCategory (req: Request, res: Response) {
     const { id } = req.params; // legge l'id dall'indirizzo
   try {
      
