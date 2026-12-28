@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { prisma } from "../prisma";
 import { loginSchema, registerSchema } from "../validations/authValidation";
+import { createToken } from "../utils/createToken";
 import bcrypt from "bcrypt";
 
 /**
@@ -90,9 +91,27 @@ export async function loginUser(req: Request, res: Response) {
       role: user.role,
     };
 
+    const token = createToken(user.id, user.role);
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 24 * 60 * 60 * 1000,
+    });
+
     res.status(200).json(userLogged);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Login non effettuato." });
   }
+}
+
+/**
+ * POST /api/auth/logout
+ * Effettua il logout dell'utente
+ */
+export function logoutUser(req: Request, res: Response) {
+  res.clearCookie("token");
+  res.status(200).json({ message: "Logout effettuato."})
 }
