@@ -11,7 +11,7 @@ export async function getCategories(req: Request, res: Response) {
     const categories = await prisma.category.findMany();
     res.status(200).json(categories);
   } catch (error) {
-    console.error(error);
+    console.error("Errore nel recupero delle categorie", error);
     res.status(500).json({ message: "Errore nel recupero delle categorie" });
   }
 }
@@ -48,7 +48,7 @@ export async function createCategory(req: Request, res: Response) {
     
     res.status(201).json(category);
   } catch (error) {
-    console.error(error);
+    console.error("Errore durante la creazione della categoria", error);
     res
       .status(500)
       .json({ message: "Errore durante la creazione della categoria" });

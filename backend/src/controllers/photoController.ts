@@ -28,7 +28,7 @@ export async function getPhotos (req: Request, res: Response) {
         });
         res.status(200).json(photos);
     } catch (error) {
-        console.error(error); // mostra i dettagli dell'errore nel terminale
+        console.error("Errore nel recupero delle foto", error); // mostra i dettagli dell'errore nel terminale
         res.status(500).json({ message: "Errore nel recupero delle foto"}) // mostra questo un messaggio all'utente.
     }
 }
@@ -49,8 +49,8 @@ export async function getMyPhotos(req: Request, res: Response) {
         });
         res.status(200).json(photos);
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: "Impossibile ottenere le foto di questo utente."})
+        console.error("Errore nel recupero delle foto di questo utente.", error);
+        res.status(500).json({ message: "Errore nel recupero delle foto di questo utente."})
     }
 }
 
@@ -78,8 +78,8 @@ export async function getMyPhoto(req: Request, res: Response) {
 
         res.status(200).json(photo)
     } catch (error) {
-      console.error(error);
-      res.status(500).json({ message: "Impossibile ottenere questa foto." })
+      console.error("Errore nel recupero della foto di quest'utente.", error);
+      res.status(500).json({ message: "Errore nel recupero della foto di quest'utente." })
     }
 }
 
@@ -106,7 +106,76 @@ export async function createPhoto(req: Request, res: Response) {
        res.status(201).json(photo);
 
     } catch (error) {
-      console.error(error);
-      res.status(500).json({ message: "Impossibile creare la foto."})
+      console.error("Errore durante la creazione della foto.", error);
+      res.status(500).json({ message: "Errore durante la creazione della foto."})
+    }
+}
+
+/**
+ * PUT /api/photos/:id
+ * Modifica una foto
+ */
+export async function updatePhoto(req: Request, res: Response) {
+    const { id } = req.params; // legge l'id dall'indirizzo
+    const result = photoSchema.safeParse(req.body); // controlla i dati ricevuti
+
+    // se lo schema non è rispettato viene fuori l'errore di validazione
+    if (!result.success) {
+      return res.status(400).json({ message: result.error.issues[0].message });
+    }
+
+    const { title, description, img, visible } = result.data; // dati controllati
+    const userId = res.locals.user.id; // prendo l'id dell'utente dal middleware
+
+    try {
+        // controllo se la foto è presente
+        const existingPhoto = await prisma.photo.findFirst({
+            where: { id: Number(id), userId}
+        });
+
+        if(!existingPhoto) {
+            return res.status(404).json({ message: "Foto non trovata."})
+        }
+
+        // modifico la foto
+        const photo = await prisma.photo.update({
+            where: { id: Number(id), userId},
+            data: { title, description, img, visible },
+        });
+
+        res.status(200).json({ message: "Foto modificata.", photo})
+    } catch (error) {
+      console.error("Errore durante la modifica della foto.", error);
+      res.status(500).json({ message: "Errore durante la modifica della foto."})
+    }
+}
+
+/**
+ * DELETE /api/photos/:id
+ * Cancella una foto
+ */
+export async function deletePhoto(req: Request, res: Response) {
+    const { id } = req.params; // legge l'id dall'indirizzo
+    const userId = res.locals.user.id; // prendo l'id dell'utente dal middleware
+
+    try {
+        // controllo se la foto è presente 
+        const existingPhoto = await prisma.photo.findFirst({
+            where: { id: Number(id), userId}
+        });
+
+        if(!existingPhoto) {
+            return res.status(404).json({ message: "Foto non trovata."})
+        }
+
+        // cancello la foto
+        const photo = await prisma.photo.delete({
+            where: { id: Number(id), userId}
+        });
+
+        res.status(200).json({ message: "Foto cancellata.", photo});
+    } catch (error) {
+        console.error("Errore nella cancellazione della foto.", error);
+        res.status(500).json({ message: "Errore nella cancellazione della foto."})
     }
 }

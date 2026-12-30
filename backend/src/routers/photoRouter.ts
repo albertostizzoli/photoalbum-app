@@ -2,7 +2,14 @@ import express from 'express'
 const router = express.Router();
 
 // Funzioni importate dal controller delle foto
-import { getPhotos, getMyPhoto, getMyPhotos, createPhoto } from "../controllers/photoController";
+import { 
+    createPhoto, 
+    deletePhoto, 
+    getMyPhoto, 
+    getMyPhotos, 
+    getPhotos, 
+    updatePhoto 
+} from "../controllers/photoController";
 
 // Middleware
 import { requireAuth } from '../middlewares/requireAuth';
@@ -12,5 +19,7 @@ router.get("/", getPhotos); // Elenco foto
 router.get("/mine", requireAuth, getMyPhotos); // Elenco foto di un solo utente
 router.get("/mine/:id", requireAuth, getMyPhoto); // Foto di un solo utente
 router.post("/", requireAuth, createPhoto); // Creazione foto
+router.put("/:id", requireAuth, updatePhoto); // Modifica foto
+router.delete("/:id", requireAuth, deletePhoto); // Cancellazione foto
 
 export default router
