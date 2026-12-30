@@ -11,13 +11,14 @@ import {
 
 // Middleware
 import { requireAuth } from '../middlewares/requireAuth';
+import { validateId } from '../middlewares/validateId';
 
 // Rotte
 // Basta "/" perché il prefisso /api/categories è già in index.ts
 // GET e POST hanno lo stesso indirizzo perché Express guarda anche il metodo
 router.get("/", getCategories) // Elenco categorie
 router.post("/", requireAuth, createCategory) // Creazione categoria
-router.put("/:id", requireAuth, updateCategory) // Modifica categoria
-router.delete("/:id", requireAuth, deleteCategory) // Cancellazione categoria
+router.put("/:id", requireAuth, validateId, updateCategory) // Modifica categoria
+router.delete("/:id", requireAuth, validateId, deleteCategory) // Cancellazione categoria
 
 export default router;

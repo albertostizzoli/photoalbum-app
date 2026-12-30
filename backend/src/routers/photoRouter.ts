@@ -13,13 +13,14 @@ import {
 
 // Middleware
 import { requireAuth } from '../middlewares/requireAuth';
+import { validateId } from '../middlewares/validateId';
 
 // Rotte
 router.get("/", getPhotos); // Elenco foto
 router.get("/mine", requireAuth, getMyPhotos); // Elenco foto di un solo utente
-router.get("/mine/:id", requireAuth, getMyPhoto); // Foto di un solo utente
+router.get("/mine/:id", requireAuth, validateId, getMyPhoto); // Foto di un solo utente
 router.post("/", requireAuth, createPhoto); // Creazione foto
-router.put("/:id", requireAuth, updatePhoto); // Modifica foto
-router.delete("/:id", requireAuth, deletePhoto); // Cancellazione foto
+router.put("/:id", requireAuth, validateId, updatePhoto); // Modifica foto
+router.delete("/:id", requireAuth, validateId, deletePhoto); // Cancellazione foto
 
 export default router
