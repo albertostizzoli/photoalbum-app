@@ -95,13 +95,21 @@ export async function createPhoto(req: Request, res: Response) {
        return res.status(400).json({ message: result.error.issues[0].message });
     } 
 
-    const { title, description, img, visible } = result.data // dati controllati
+    const { title, description, img, visible, categoryIds } = result.data // dati controllati
     const userId = res.locals.user.id; // prendo l'id dell'utente dal middleware
 
     try {
        // Creo la nuova foto
        const photo = await prisma.photo.create({
-           data: { title, description, img, visible, userId },
+           data: { 
+            title, 
+            description, 
+            img, 
+            visible, 
+            userId,
+            categories: { connect: categoryIds.map((id) => ({ id }))}
+         },
+         include: { categories: true }
        });
        res.status(201).json(photo);
 
@@ -124,7 +132,7 @@ export async function updatePhoto(req: Request, res: Response) {
       return res.status(400).json({ message: result.error.issues[0].message });
     }
 
-    const { title, description, img, visible } = result.data; // dati controllati
+    const { title, description, img, visible, categoryIds } = result.data; // dati controllati
     const userId = res.locals.user.id; // prendo l'id dell'utente dal middleware
 
     try {
@@ -140,7 +148,14 @@ export async function updatePhoto(req: Request, res: Response) {
         // modifico la foto
         const photo = await prisma.photo.update({
             where: { id: Number(id), userId},
-            data: { title, description, img, visible },
+            data: { 
+                title, 
+                description, 
+                img, 
+                visible,
+                categories: { set: categoryIds.map((categoryId) => ({ id: categoryId })) }
+            },
+            include: { categories: true }
         });
 
         res.status(200).json({ message: "Foto modificata.", photo})
