@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { prisma } from "../prisma";
 import { photoSchema } from "../validations/photoValidation";
+import { deleteFile } from "../utils/deleteFile";
 
 /**
  * GET /api/photos
@@ -137,7 +138,7 @@ export async function updatePhoto(req: Request, res: Response) {
       return res.status(400).json({ message: result.error.issues[0].message });
     }
 
-    const { title, description, img, visible, categoryIds } = result.data; // dati controllati
+    const { title, description, visible, categoryIds } = result.data; // dati controllati
     const userId = res.locals.user.id; // prendo l'id dell'utente dal middleware
 
     try {
@@ -149,6 +150,9 @@ export async function updatePhoto(req: Request, res: Response) {
         if(!existingPhoto) {
             return res.status(404).json({ message: "Foto non trovata."})
         }
+
+        // se c'è un file nuovo usa quello, altrimenti tieni il vecchio
+        const img = req.file ? req.file.filename : existingPhoto.img;
 
         // modifico la foto
         const photo = await prisma.photo.update({
@@ -162,6 +166,11 @@ export async function updatePhoto(req: Request, res: Response) {
             },
             include: { categories: true }
         });
+
+        // se è arrivata una nuova immagine, elimino quella vecchia
+        if(req.file){
+          await deleteFile(existingPhoto.img)
+        }
 
         res.status(200).json({ message: "Foto modificata.", photo})
     } catch (error) {
@@ -192,6 +201,9 @@ export async function deletePhoto(req: Request, res: Response) {
         const photo = await prisma.photo.delete({
             where: { id: Number(id), userId}
         });
+
+        // e si cancella anche l'immagine
+        await deleteFile(existingPhoto.img) 
 
         res.status(200).json({ message: "Foto cancellata.", photo});
     } catch (error) {

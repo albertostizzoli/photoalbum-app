@@ -5,7 +5,7 @@ export function validateId (req: Request, res: Response, next: NextFunction) {
     const id = Number(req.params.id); 
 
     // se non è un numero rispondo 400
-    if(Number.isInteger(id)) {
+    if(!Number.isInteger(id)) {
         return res.status(400).json({ message: "L'ID deve essere un numero valido" });
     }
 

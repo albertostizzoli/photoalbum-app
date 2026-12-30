@@ -21,7 +21,7 @@ router.get("/", getPhotos); // Elenco foto
 router.get("/mine", requireAuth, getMyPhotos); // Elenco foto di un solo utente
 router.get("/mine/:id", requireAuth, validateId, getMyPhoto); // Foto di un solo utente
 router.post("/", requireAuth, upload.single("img"), createPhoto); // Creazione foto
-router.put("/:id", requireAuth, validateId, updatePhoto); // Modifica foto
+router.put("/:id", requireAuth, validateId, upload.single("img"), updatePhoto); // Modifica foto
 router.delete("/:id", requireAuth, validateId, deletePhoto); // Cancellazione foto
 
 export default router
