@@ -95,8 +95,13 @@ export async function createPhoto(req: Request, res: Response) {
        return res.status(400).json({ message: result.error.issues[0].message });
     } 
 
-    const { title, description, img, visible, categoryIds } = result.data // dati controllati
+    const { title, description, visible, categoryIds } = result.data // dati controllati
     const userId = res.locals.user.id; // prendo l'id dell'utente dal middleware
+
+    if (!req.file) {
+        return res.status(400).json({ message: "L'immagine è obbligatoria."})
+    }
+    const img = req.file.filename
 
     try {
        // Creo la nuova foto

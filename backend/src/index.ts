@@ -14,6 +14,9 @@ app.use(express.json());
 // legge i cookie inviati dal browser e li mette in req.cookies
 app.use(cookieParser());
 
+// questa cartella è pubblica così il browser può mostrare le immagini
+app.use("/uploads", express.static("uploads"));
+
 // Rotte 
 app.use("/api/auth", authRouter);
 app.use("/api/categories", categoryRouter);
