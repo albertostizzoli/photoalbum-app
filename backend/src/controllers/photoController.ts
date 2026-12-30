@@ -34,6 +34,56 @@ export async function getPhotos (req: Request, res: Response) {
 }
 
 /**
+ * GET /api/photos/mine
+ * Restituisce tutte le foto di un solo utente
+ */
+export async function getMyPhotos(req: Request, res: Response) {
+    const userId = res.locals.user.id // trova le foto in base all'id dell'utente
+
+    try {
+        const photos = await prisma.photo.findMany({
+            where: { userId },
+            include: {
+                categories: true
+            }
+        });
+        res.status(200).json(photos);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "Impossibile ottenere le foto di questo utente."})
+    }
+}
+
+/**
+ * GET /api/photos/mine/:id
+ * Restituisce una foto di un solo utente
+ */
+export async function getMyPhoto(req: Request, res: Response) {
+    const { id } = req.params; // legge l'id dall'indirizzo
+
+    const userId = res.locals.user.id // trova la foto in base all'id dell'utente
+
+    try {
+        const photo = await prisma.photo.findFirst({
+            where: { id: Number(id), userId },
+            include: {
+                categories: true
+            }
+        });
+        
+        // se non c'è la foto
+        if(!photo) {
+            return res.status(404).json({ message: "Foto non trovata."})
+        }
+
+        res.status(200).json(photo)
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Impossibile ottenere questa foto." })
+    }
+}
+
+/**
  * POST /api/photos
  * Crea una nuova foto
  */
@@ -49,7 +99,6 @@ export async function createPhoto(req: Request, res: Response) {
     const userId = res.locals.user.id; // prendo l'id dell'utente dal middleware
 
     try {
-
        // Creo la nuova foto
        const photo = await prisma.photo.create({
            data: { title, description, img, visible, userId },
