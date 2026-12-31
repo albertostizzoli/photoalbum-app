@@ -47,7 +47,7 @@ export async function getPhotos (req: Request, res: Response) {
  * Restituisce tutte le foto di un solo utente
  */
 export async function getMyPhotos(req: Request, res: Response) {
-    const userId = res.locals.user.id // trova le foto in base all'id dell'utente
+    const userId = res.locals.user.id // legge l'id dell'utente salvato dal middleware
 
     // se title non c'è, uso un testo vuoto
     const title = typeof req.query.title === "string" ? req.query.title.trim() : "";

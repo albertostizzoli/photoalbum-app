@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import authRouter from "./routers/authRouter";
 import categoryRouter from "./routers/categoryRouter";
 import photoRouter from "./routers/photoRouter";
+import messageRouter from "./routers/messageRouter";
 
 // lavora sulle richieste, non sulle risposte. 
 // Legge il JSON che arriva dal frontend e lo mette in req.body. Le risposte le converte res.json().
@@ -21,6 +22,7 @@ app.use("/uploads", express.static("uploads"));
 app.use("/api/auth", authRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/photos", photoRouter);
+app.use("/api/messages", messageRouter);
 
 
 app.listen(3000, () => console.log("http://localhost:3000"));
