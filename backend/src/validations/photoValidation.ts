@@ -6,3 +6,7 @@ export const photoSchema = z.object({
     visible: z.stringbool("Il campo visibile deve essere vero o falso").default(true),
     categoryIds: z.array(z.coerce.number("Categoria non valida")).default([])  
 });
+
+export const visibilitySchema = z.object({
+    hiddenByAdmin: z.boolean("Il campo hiddenByAdmin deve essere vero o falso")
+})
