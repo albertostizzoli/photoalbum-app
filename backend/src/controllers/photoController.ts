@@ -9,19 +9,19 @@ import { deleteFile } from "../utils/deleteFile";
  */
 export async function getPhotos (req: Request, res: Response) {
 
-    // se title non c'è, uso un testo vuoto
-    const title = typeof req.query.title === "string" ? req.query.title.trim() : "";
+    // se category non c'è, uso un testo vuoto
+    const category = typeof req.query.category === "string" ? req.query.category.trim() : "";
 
     try {
         const photos = await prisma.photo.findMany({
-            // visible lo decide il fotografo, hiddenByAdmin il superadmin
+            // visible lo decide il fotografo, hiddenByAdmin l'admin
             where: {
                 visible: true, 
                 hiddenByAdmin: false,
-                title: {
-                    contains: title,
-                    mode: "insensitive"
-                }
+                // se category è vuoto, undefined dice a Prisma di ignorare la condizione
+                categories: category
+                ? { some: { name: { equals: category, mode: "insensitive" } } }
+                : undefined
             },
             // aggiunge a ogni foto le sue categorie e l'autore
             include: {
@@ -49,17 +49,17 @@ export async function getPhotos (req: Request, res: Response) {
 export async function getMyPhotos(req: Request, res: Response) {
     const userId = res.locals.user.id // legge l'id dell'utente salvato dal middleware
 
-    // se title non c'è, uso un testo vuoto
-    const title = typeof req.query.title === "string" ? req.query.title.trim() : "";
+    // se category non c'è, uso un testo vuoto
+    const category = typeof req.query.category === "string" ? req.query.category.trim() : "";
 
     try {
         const photos = await prisma.photo.findMany({
             where: { 
                 userId,
-                title: {
-                    contains: title,
-                    mode: "insensitive"
-                }
+                // se category è vuoto, undefined dice a Prisma di ignorare la condizione
+                categories: category
+                ? { some: { name: { equals: category, mode: "insensitive" } } }
+                : undefined
             },
             include: {
                 categories: true
