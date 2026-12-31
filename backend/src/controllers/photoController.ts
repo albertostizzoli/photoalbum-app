@@ -8,12 +8,20 @@ import { deleteFile } from "../utils/deleteFile";
  * Restituisce le foto pubbliche di tutti gli utenti.
  */
 export async function getPhotos (req: Request, res: Response) {
+
+    // se title non c'è, uso un testo vuoto
+    const title = typeof req.query.title === "string" ? req.query.title.trim() : "";
+
     try {
         const photos = await prisma.photo.findMany({
             // visible lo decide il fotografo, hiddenByAdmin il superadmin
             where: {
                 visible: true, 
-                hiddenByAdmin: false
+                hiddenByAdmin: false,
+                title: {
+                    contains: title,
+                    mode: "insensitive"
+                }
             },
             // aggiunge a ogni foto le sue categorie e l'autore
             include: {
@@ -41,9 +49,18 @@ export async function getPhotos (req: Request, res: Response) {
 export async function getMyPhotos(req: Request, res: Response) {
     const userId = res.locals.user.id // trova le foto in base all'id dell'utente
 
+    // se title non c'è, uso un testo vuoto
+    const title = typeof req.query.title === "string" ? req.query.title.trim() : "";
+
     try {
         const photos = await prisma.photo.findMany({
-            where: { userId },
+            where: { 
+                userId,
+                title: {
+                    contains: title,
+                    mode: "insensitive"
+                }
+            },
             include: {
                 categories: true
             }
