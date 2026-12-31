@@ -4,11 +4,14 @@ import { categorySchema } from "../validations/categoryValidation";
 
 /**
  * GET /api/categories
- * Restituisce tutte le categorie
+ * Restituisce tutte le categorie dell'utente
  */
 export async function getCategories(req: Request, res: Response) {
+  const userId = res.locals.user.id; // id dell'utente, salvato da requireAuth
   try {
-    const categories = await prisma.category.findMany();
+    const categories = await prisma.category.findMany({
+      where: { userId }
+    });
     res.status(200).json(categories);
   } catch (error) {
     console.error("Errore nel recupero delle categorie", error);
@@ -22,6 +25,7 @@ export async function getCategories(req: Request, res: Response) {
  */
 export async function createCategory(req: Request, res: Response) {
   const result = categorySchema.safeParse(req.body); // controlla i dati ricevuti
+  const userId = res.locals.user.id; // id dell'utente, salvato da requireAuth
 
   // se lo schema non è rispettato viene fuori l'errore di validazione
   if (!result.success) {
@@ -32,8 +36,8 @@ export async function createCategory(req: Request, res: Response) {
 
   try {
     // controllo se la categoria è presente
-    const existingCategory = await prisma.category.findUnique({
-      where: { name },
+    const existingCategory = await prisma.category.findFirst({
+      where: { name, userId },
     });
 
     if (existingCategory) {
@@ -43,7 +47,7 @@ export async function createCategory(req: Request, res: Response) {
 
     // Creo la nuova categoria
     const category = await prisma.category.create({
-      data: { name },
+      data: { name, userId },
     });
     
     res.status(201).json(category);
@@ -61,6 +65,7 @@ export async function createCategory(req: Request, res: Response) {
  */
 export async function updateCategory(req: Request, res: Response) {
   const { id } = req.params; // legge l'id dall'indirizzo
+  const userId = res.locals.user.id; // id dell'utente, salvato da requireAuth
   const result = categorySchema.safeParse(req.body); // controlla i dati ricevuti
 
   // se lo schema non è rispettato viene fuori l'errore di validazione
@@ -72,8 +77,8 @@ export async function updateCategory(req: Request, res: Response) {
 
   try {
     // controllo se la categoria è presente
-    const existingCategory = await prisma.category.findUnique({
-      where: { id: Number(id) },
+    const existingCategory = await prisma.category.findFirst({
+      where: { id: Number(id), userId },
     });
 
     if (!existingCategory) {
@@ -81,8 +86,8 @@ export async function updateCategory(req: Request, res: Response) {
     }
 
     // cerco se il nuovo nome è già usato
-    const sameName = await prisma.category.findUnique({
-       where: { name },
+    const sameName = await prisma.category.findFirst({
+       where: { name, userId },
     });
 
     if (sameName && sameName.id !== Number(id)) {
@@ -91,7 +96,7 @@ export async function updateCategory(req: Request, res: Response) {
 
     // modifico la categoria
     const category = await prisma.category.update({
-      where: { id: Number(id) },
+      where: { id: Number(id), userId },
       data: { name },
     });
 
@@ -110,11 +115,12 @@ export async function updateCategory(req: Request, res: Response) {
  */
 export async function deleteCategory(req: Request, res: Response) {
   const { id } = req.params; // legge l'id dall'indirizzo
+  const userId = res.locals.user.id; // id dell'utente, salvato da requireAuth
 
   try {
     // controllo se la categoria è presente
-    const existingCategory = await prisma.category.findUnique({
-      where: { id: Number(id) },
+    const existingCategory = await prisma.category.findFirst({
+      where: { id: Number(id), userId },
     });
 
     if (!existingCategory) {
@@ -123,7 +129,7 @@ export async function deleteCategory(req: Request, res: Response) {
 
     // cancello la categoria
     const category = await prisma.category.delete({
-      where: { id: Number(id) },
+      where: { id: Number(id), userId },
     });
 
     res.status(200).json({ message: "Categoria eliminata.", category });
