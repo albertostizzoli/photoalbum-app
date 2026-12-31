@@ -122,6 +122,17 @@ export async function createPhoto(req: Request, res: Response) {
     const img = req.file.filename
 
     try {
+
+        // conto quante di queste categorie appartengono all'utente
+        const ownCategories = await prisma.category.count({
+           where: { id: { in: categoryIds }, userId },
+        });
+
+        // se il numero non coincide, almeno una non è sua o non esiste
+        if(ownCategories !== categoryIds.length) {
+            return res.status(400).json({ message: "Una o più categorie non sono valide." });
+        }
+
        // Creo la nuova foto
        const photo = await prisma.photo.create({
            data: { 
@@ -170,6 +181,16 @@ export async function updatePhoto(req: Request, res: Response) {
 
         // se c'è un file nuovo usa quello, altrimenti tieni il vecchio
         const img = req.file ? req.file.filename : existingPhoto.img;
+
+        // conto quante di queste categorie appartengono all'utente
+        const ownCategories = await prisma.category.count({
+           where: { id: { in: categoryIds }, userId },
+        });
+
+        // se il numero non coincide, almeno una non è sua o non esiste
+        if(ownCategories !== categoryIds.length) {
+            return res.status(400).json({ message: "Una o più categorie non sono valide." });
+        }
 
         // modifico la foto
         const photo = await prisma.photo.update({
